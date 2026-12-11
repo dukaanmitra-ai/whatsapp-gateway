@@ -1,0 +1,54 @@
+name: PR Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build WhatsApp Gateway
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+  pr-gate-status:
+    name: pr-gate-status
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - verify
+    steps:
+      - name: Evaluate PR verification gate
+        shell: bash
+        env:
+          RESULT_VERIFY: ${{ needs.verify.result }}
+        run: |
+          set -euo pipefail
+          echo "PR Verification Gate Results:"
+          echo "  verify: ${RESULT_VERIFY}"
+          if [ "${RESULT_VERIFY}" != "success" ] && [ "${RESULT_VERIFY}" != "skipped" ]; then
+            echo "::error::Verification job 'verify' ended with status '${RESULT_VERIFY}'"
+            exit 1
+          fi
+          echo "All PR checks passed."
