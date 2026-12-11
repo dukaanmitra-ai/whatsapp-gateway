@@ -1,0 +1,16 @@
+# Code Owners for dukaanmitra-ai/whatsapp-gateway
+# Reviews from listed owners are required before merging into main.
+# Update team slugs (e.g., @dukaanmitra-ai/core-maintainers) once org teams are provisioned.
+
+# Default owner for everything in the repository
+* @1nsharma
+
+# GitHub governance
+/.github/ @1nsharma
+
+# Gateway source and container definitions
+/src/ @1nsharma
+/Dockerfile @1nsharma
+/docker-compose.yml @1nsharma
+/docker-compose.dev.yml @1nsharma
+/docker-entrypoint.sh @1nsharma
