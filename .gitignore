@@ -1,0 +1,27 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-site/
+
+# Environment & logs
+.env*
+!.env.example
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Prompt logs & temporary scratch/patch scripts
+migrated_prompt_history/
+patch_*
+patch-*
+patch.js
+patch2.js
+patch.cjs
+fix-*
+fix_*
+enhance-*
+revert.ts
+restore*.ts
+dummy.txt
