@@ -1,0 +1,8 @@
+# Default code owners for dukaanmitra-ai/whatsapp-gateway
+* @1nsharma
+
+/.github/ @1nsharma
+/lefthook.yml @1nsharma
+/scripts/guardrails/ @1nsharma
+/Dockerfile @1nsharma
+/docker-compose*.yml @1nsharma
