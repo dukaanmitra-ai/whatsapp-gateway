@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node dist/gateway.js",
     "dev": "tsx src/gateway.ts",
-    "build": "tsc"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run typecheck && npm run build && node --test tests/*.test.js"
   },
   "dependencies": {
     "express": "^4.19.2",

@@ -12,26 +12,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  build-and-typecheck:
-    name: Build & Typecheck
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install Dependencies
-        run: npm install --no-audit --no-fund --package-lock=false
-
-      - name: Validate Package & Config JSON
-        run: |
-          node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8')); console.log('package.json valid');"
-
-      - name: TypeScript Typecheck
-        run: npx tsc --noEmit --esModuleInterop --moduleResolution node --target ES2020 --module commonjs --skipLibCheck src/gateway.ts
+  verify:
+    name: Build, Typecheck & Test
+    uses: dukaanmitra-ai/Dukaanmitra-MitraOS/.github/workflows/reusable-node-verify.yml@eef8a01660629d0fce706088cd2e49eef0a78b78
+    with:
+      node_version: '20'
+      working_directory: '.'
+      cache_dependency_path: 'package-lock.json'
+      install_command: 'npm ci'
+      typecheck_command: 'npm run typecheck'
+      build_command: 'npm run build'
+      test_command: 'npm test'
