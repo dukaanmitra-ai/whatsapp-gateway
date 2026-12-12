@@ -2,10 +2,9 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import qrcode from 'qrcode';
 import axios from 'axios';
-import fs from 'fs';
-import path from 'path';
+import { requireGatewayAction } from './rbac';
 
-const app = express();
+export const app = express();
 const PORT = process.env.OPENWA_PORT || 2785;
 const CORE_ENGINE_WEBHOOK = process.env.CORE_WEBHOOK_URL || 'http://localhost:3000/whatsapp/openwa/webhook';
 
@@ -54,7 +53,7 @@ app.get('/health', (_req: Request, res: Response) => {
  * OpenWA Compatible Session Status Endpoint:
  * GET /api/sessions/:sessionId
  */
-app.get('/api/sessions/:sessionId', (req: Request, res: Response) => {
+app.get('/api/sessions/:sessionId', requireGatewayAction('session:read'), (req: Request, res: Response) => {
   const { sessionId } = req.params;
   const session = sessions.get(sessionId) || {
     id: sessionId,
@@ -67,7 +66,7 @@ app.get('/api/sessions/:sessionId', (req: Request, res: Response) => {
  * OpenWA Compatible QR Code Retrieval Endpoint:
  * GET /api/:sessionId/auth/qr
  */
-app.get('/api/:sessionId/auth/qr', async (req: Request, res: Response) => {
+app.get('/api/:sessionId/auth/qr', requireGatewayAction('session:qr'), async (req: Request, res: Response) => {
   const { sessionId } = req.params;
   let session = sessions.get(sessionId);
   if (!session) {
@@ -99,7 +98,7 @@ app.get('/api/:sessionId/auth/qr', async (req: Request, res: Response) => {
 /**
  * Simulate / Trigger WhatsApp Pairing Success
  */
-app.post('/api/sessions/:sessionId/pair-success', (req: Request, res: Response) => {
+app.post('/api/sessions/:sessionId/pair-success', requireGatewayAction('session:pair'), (req: Request, res: Response) => {
   const { sessionId } = req.params;
   const phone = req.body.phone || '919876543210';
   const session = sessions.get(sessionId) || { id: sessionId, status: 'CONNECTED' };
@@ -115,7 +114,7 @@ app.post('/api/sessions/:sessionId/pair-success', (req: Request, res: Response) 
  * OpenWA Compatible Send Text Message Endpoint:
  * POST /api/sendText
  */
-app.post('/api/sendText', (req: Request, res: Response) => {
+app.post('/api/sendText', requireGatewayAction('message:send'), (req: Request, res: Response) => {
   const { chatId, text, session: sessionId = 'default' } = req.body;
   if (!chatId || !text) {
     return res.status(400).json({ error: 'Missing chatId or text' });
@@ -136,7 +135,7 @@ app.post('/api/sendText', (req: Request, res: Response) => {
  * Useful for local testing, tests, and CLI demos
  * POST /api/simulate/inbound
  */
-app.post('/api/simulate/inbound', async (req: Request, res: Response) => {
+app.post('/api/simulate/inbound', requireGatewayAction('webhook:simulate'), async (req: Request, res: Response) => {
   const { from = '919876543210@c.us', body, type = 'chat', pushname = 'Demo Customer', mediaUrl } = req.body;
 
   const webhookPayload = {
@@ -167,8 +166,10 @@ app.post('/api/simulate/inbound', async (req: Request, res: Response) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`🟢 DukaanMitra OpenWA Gateway listening on port ${PORT}`);
-  console.log(`📡 Inbound Webhook forwarder target: ${CORE_ENGINE_WEBHOOK}`);
-  console.log(`📱 QR Pairing URL: http://localhost:${PORT}/api/default/auth/qr?format=image`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`🟢 DukaanMitra OpenWA Gateway listening on port ${PORT}`);
+    console.log(`📡 Inbound Webhook forwarder target: ${CORE_ENGINE_WEBHOOK}`);
+    console.log(`📱 QR Pairing URL: http://localhost:${PORT}/api/default/auth/qr?format=image`);
+  });
+}

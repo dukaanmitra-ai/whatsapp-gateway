@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node dist/gateway.js",
     "dev": "tsx src/gateway.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "tsx --test tests/rbac.test.ts"
   },
   "dependencies": {
     "express": "^4.19.2",
