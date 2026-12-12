@@ -1,6 +1,6 @@
 {
   "name": "dukaanmitra-whatsapp-gateway",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "DukaanMitra-OS WhatsApp Commerce Gateway (Powered by OpenWA & Baileys)",
   "main": "dist/gateway.js",
   "scripts": {
