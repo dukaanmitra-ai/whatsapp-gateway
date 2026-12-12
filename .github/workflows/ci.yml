@@ -24,7 +24,22 @@ jobs:
       node_version: '20'
       working_directory: '.'
       cache_dependency_path: 'package-lock.json'
-      install_command: 'npm ci'
+      install_command: 'npm ci --no-audit --no-fund'
       typecheck_command: 'npm run typecheck'
       build_command: 'npm run build'
       test_command: 'npm test'
+
+  container-verify:
+    name: Build Container & Verify Non-Root UID
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Container & Verify Non-Root UID
+        run: |
+          docker build -t dukaanmitra-whatsapp-gateway:ci .
+          uid="$(docker run --rm --entrypoint id dukaanmitra-whatsapp-gateway:ci -u)"
+          echo "Container UID: ${uid}"
+          test "${uid}" != "0"

@@ -1,0 +1,23 @@
+pre-commit:
+  parallel: true
+  commands:
+    scratch-files:
+      run: node scripts/guardrails/check-scratch-files.mjs --staged
+    secrets-and-env:
+      run: node scripts/guardrails/check-secrets.mjs --staged
+    js-ts-check:
+      glob: "{,**/}*.{js,jsx,ts,tsx,mjs,cjs}"
+      run: node scripts/guardrails/check-js-ts.mjs {staged_files}
+    python-check:
+      glob: "apps/ai-services/{,**/}*.py"
+      run: node scripts/guardrails/check-python.mjs {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --no -- commitlint --edit {1}
+
+pre-push:
+  commands:
+    protect-default-branches:
+      run: node scripts/guardrails/check-branch.mjs
