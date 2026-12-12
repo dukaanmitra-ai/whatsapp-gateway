@@ -1,12 +1,12 @@
 # Dependencies & build outputs
 node_modules/
 dist/
+dist-site/
 build/
 coverage/
 
 # Local environment files (keep .env.example tracked)
-.env
-.env.*
+.env*
 !.env.example
 
 # Runtime data volumes & WhatsApp session artifacts (see docker-compose.yml & docker-compose.dev.yml)
@@ -33,3 +33,17 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 *.local
+
+# Prompt logs & temporary scratch/patch scripts
+migrated_prompt_history/
+patch_*
+patch-*
+patch.js
+patch2.js
+patch.cjs
+fix-*
+fix_*
+enhance-*
+revert.ts
+restore*.ts
+dummy.txt

@@ -1,0 +1,20 @@
+name: PR Conflict Check
+
+on:
+  pull_request:
+    branches: [ main, master ]
+    types: [ opened, synchronize, reopened, ready_for_review ]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-conflict-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  conflict-check:
+    uses: dukaanmitra-ai/Dukaanmitra.in/.github/workflows/reusable-pr-conflict-check.yml@main
+    with:
+      base_branch: ${{ github.event.pull_request.base.ref }}
