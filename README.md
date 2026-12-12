@@ -1,3 +1,10 @@
+> [!WARNING]
+> **DEPRECATED & ARCHIVED REPOSITORY**
+> This repository (`dukaanmitra-ai/whatsapp-gateway`) has been consolidated into the canonical monorepo and is preserved read-only for audit history.
+>
+> **Active codebase:** [`dukaanmitra-ai/Dukaanmitra-Platform`](https://github.com/dukaanmitra-ai/Dukaanmitra-Platform) (see `apps/whatsapp-gateway/`).
+> Please open all issues, security patches, and pull requests in [`dukaanmitra-ai/Dukaanmitra-Platform`](https://github.com/dukaanmitra-ai/Dukaanmitra-Platform).
+
 # 💬 DukaanMitra OpenWA WhatsApp Gateway (Port 2785)
 
 > **Powered by `rmyndharis/OpenWA` (Yudhi Armyndharis & OpenWA Contributors)**
