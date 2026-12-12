@@ -1,0 +1,29 @@
+name: Security Gates
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  merge_group:
+    types: [ checks_requested ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  security-gates:
+    name: Central Security Gates
+    uses: dukaanmitra-ai/Dukaanmitra.in/.github/workflows/reusable-security-gates.yml@10090cb2d9cb4bf3d3516434d8b6168ba3ca2a59
+    with:
+      run_secret_scan: true
+      run_actions_pin_check: true
+      node_audit_dirs: '.'
+      npm_audit_level: 'high'
+      trivy_config_paths: 'Dockerfile,docker-compose.yml,docker-compose.dev.yml'
+      trivy_severity: 'CRITICAL,HIGH'

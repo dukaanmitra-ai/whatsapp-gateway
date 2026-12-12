@@ -26,6 +26,7 @@ sessions/
 *.db-shm
 *.sqlite
 *.sqlite3
+*.sqlite*
 *.log
 npm-debug.log*
 

@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   branch-hygiene:
-    uses: dukaanmitra-ai/Dukaanmitra.in/.github/workflows/reusable-branch-hygiene.yml@main
+    uses: dukaanmitra-ai/Dukaanmitra.in/.github/workflows/reusable-branch-hygiene.yml@10090cb2d9cb4bf3d3516434d8b6168ba3ca2a59
     with:
       base_branch: main
       dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
