@@ -4,7 +4,7 @@
   "description": "DukaanMitra-OS WhatsApp Commerce Gateway (Powered by OpenWA & Baileys)",
   "main": "dist/gateway.js",
   "scripts": {
-    "prepare": "node -e \"const fs=require('fs'),cp=require('child_process');if(fs.existsSync('.git'))cp.execSync('lefthook install',{stdio:'inherit'})\"",
+    "prepare": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const bin=path.join('node_modules','.bin',process.platform==='win32'?'lefthook.cmd':'lefthook');if(!process.env.CI&&fs.existsSync('.git')&&fs.existsSync(bin))cp.execSync('lefthook install',{stdio:'inherit'})\"",
     "start": "node dist/gateway.js",
     "dev": "tsx src/gateway.ts",
     "build": "tsc"
