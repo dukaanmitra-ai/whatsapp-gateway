@@ -1,0 +1,134 @@
+name: Repo Hygiene
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  repo-hygiene:
+    name: repo-hygiene
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate PR title (Conventional Commits)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'EOF'
+          import os
+          import re
+          import sys
+
+          title = os.environ.get("PR_TITLE", "").strip()
+          pattern = re.compile(
+              r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)"
+              r"(\([a-zA-Z0-9._/-]+\))?!?: \S.*$"
+          )
+
+          if not pattern.match(title):
+              print(f"::error::Invalid PR title: {title!r}")
+              print("")
+              print("Pull request titles must follow Conventional Commits:")
+              print("  <type>[optional (scope)][optional !]: <description>")
+              print("")
+              print("Allowed types:")
+              print("  feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert")
+              print("")
+              print("Examples:")
+              print("  feat(ci): add repo hygiene checks")
+              print("  fix: prevent empty cart checkout")
+              print("  feat!: drop Node 18 support")
+              sys.exit(1)
+
+          print(f"PR title is valid: {title}")
+          EOF
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changed files for scratch artifacts and oversized files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'EOF'
+          import os
+          import re
+          import subprocess
+          import sys
+
+          MAX_BYTES = 500 * 1024  # 500 KB
+          ALLOWLIST_PATH = ".github/large-files-allowlist.txt"
+
+          allowlist = set()
+          if os.path.isfile(ALLOWLIST_PATH):
+              with open(ALLOWLIST_PATH, "r", encoding="utf-8") as fh:
+                  for line in fh:
+                      entry = line.strip()
+                      if entry and not entry.startswith("#"):
+                          allowlist.add(entry)
+
+          base_sha = os.environ["BASE_SHA"]
+          out = subprocess.check_output(
+              ["git", "diff", "--name-status", "--diff-filter=ACMR", "-z", f"{base_sha}...HEAD"]
+          )
+
+          tokens = out.split(b"\0")
+          changed_files = []
+          i = 0
+          while i < len(tokens):
+              if not tokens[i]:
+                  i += 1
+                  continue
+              status = tokens[i].decode("utf-8", errors="replace")
+              if status.startswith(("R", "C")):
+                  if i + 2 < len(tokens):
+                      changed_files.append((status[0], tokens[i + 2].decode("utf-8", errors="replace")))
+                  i += 3
+              else:
+                  if i + 1 < len(tokens):
+                      changed_files.append((status[0], tokens[i + 1].decode("utf-8", errors="replace")))
+                  i += 2
+
+          disallowed_dir_re = re.compile(r"(^|/)(migrated_prompt_history|dist-site)/")
+          scratch_name_re = re.compile(
+              r"^(patch_|patch-|patch\d*\.(js|cjs|mjs|ts|py)$|fix-|fix_|enhance-|revert\.ts$|restore.*\.ts$|dummy\.txt$)"
+          )
+
+          hygiene_errors = []
+          size_errors = []
+
+          for status, rel_path in changed_files:
+              base = os.path.basename(rel_path)
+              if disallowed_dir_re.search(rel_path) or scratch_name_re.match(base):
+                  hygiene_errors.append(rel_path)
+
+              if os.path.isfile(rel_path):
+                  size = os.path.getsize(rel_path)
+                  if size > MAX_BYTES and rel_path not in allowlist:
+                      size_errors.append((rel_path, size))
+
+          if hygiene_errors:
+              print("::error::Disallowed scratch, prompt log, or build artifact files detected:")
+              for path in hygiene_errors:
+                  print(f"  - {path}")
+              print("Remove these files from the PR before merging.")
+
+          if size_errors:
+              print(f"::error::Files exceeding the {MAX_BYTES // 1024} KB limit detected:")
+              for path, size in size_errors:
+                  print(f"  - {path} ({size / 1024:.1f} KB)")
+              print(
+                  f"Remove or compress these files, or add intentional assets to {ALLOWLIST_PATH}."
+              )
+
+          if hygiene_errors or size_errors:
+              sys.exit(1)
+
+          print(f"Checked {len(changed_files)} added/modified file(s): all hygiene and size checks passed.")
+          EOF
