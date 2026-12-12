@@ -2,17 +2,38 @@
 node_modules/
 dist/
 dist-site/
+build/
+coverage/
 
-# Environment, databases & logs
+# Local environment files (keep .env.example tracked)
 .env*
 !.env.example
+
+# Runtime data volumes & WhatsApp session artifacts (see docker-compose.yml & docker-compose.dev.yml)
+data/
+openwa-data/
+postgres-data/
+redis-data/
+minio-data/
+whatsapp_auth/
+.wwebjs_auth/
+.wwebjs_cache/
+sessions/
+
+# Databases & logs
 *.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
 *.sqlite*
 *.log
+npm-debug.log*
 
-# OS noise
+# OS & editor files
 .DS_Store
 Thumbs.db
+*.local
 
 # Prompt logs & temporary scratch/patch scripts
 migrated_prompt_history/

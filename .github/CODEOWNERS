@@ -5,8 +5,10 @@
 # Default owner for everything in the repository
 * @1nsharma
 
-# GitHub governance
+# GitHub governance & local guardrails
 /.github/ @1nsharma
+/lefthook.yml @1nsharma
+/scripts/guardrails/ @1nsharma
 
 # Gateway source and container definitions
 /src/ @1nsharma

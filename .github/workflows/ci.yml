@@ -25,13 +25,22 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
 
       - name: Install Dependencies
-        run: npm install --no-audit --no-fund --package-lock=false
+        run: npm ci --no-audit --no-fund
 
       - name: Validate Package & Config JSON
         run: |
           node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8')); console.log('package.json valid');"
 
-      - name: TypeScript Typecheck
-        run: npx tsc --noEmit --esModuleInterop --moduleResolution node --target ES2020 --module commonjs --skipLibCheck src/gateway.ts
+      - name: Build & TypeScript Typecheck
+        run: npm run build
+
+      - name: Build Container & Verify Non-Root UID
+        run: |
+          docker build -t dukaanmitra-whatsapp-gateway:ci .
+          uid="$(docker run --rm --entrypoint id dukaanmitra-whatsapp-gateway:ci -u)"
+          echo "Container UID: ${uid}"
+          test "${uid}" != "0"
