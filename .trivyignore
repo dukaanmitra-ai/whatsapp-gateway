@@ -1,4 +1,0 @@
-# Dockerfile intentionally omits `USER openwa` because docker-entrypoint.sh
-# fixes named-volume ownership on first boot and then drops privileges via
-# `exec gosu openwa "$@"` (see Dockerfile lines 326-335).
-DS-0002
