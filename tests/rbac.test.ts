@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
-import { app } from '../src/gateway';
+import { createGatewayApp } from '../src/gateway';
+import { InMemorySessionStore } from '../src/session-store';
 import {
   RBAC_CONTRACT,
   resolveCanonicalRole,
@@ -25,6 +26,7 @@ function authHeader(role: string, expiresInSeconds = 3600): Record<string, strin
 
 before(async () => {
   process.env.WHATSAPP_GATEWAY_AUTH_SECRET = TEST_SECRET;
+  const app = createGatewayApp(new InMemorySessionStore());
   server = http.createServer(app);
   await new Promise<void>((resolve) => {
     server.listen(0, '127.0.0.1', () => resolve());
