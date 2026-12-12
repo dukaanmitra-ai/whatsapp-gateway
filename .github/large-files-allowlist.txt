@@ -1,0 +1,2 @@
+# Explicit allowlist of tracked files larger than 500 KB.
+# Add one repo-relative path per line for intentional runtime assets (e.g., ML models, hero media).
