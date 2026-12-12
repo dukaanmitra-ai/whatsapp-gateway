@@ -1,0 +1,44 @@
+name: Repository Guardrails
+
+on:
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    name: Commit Lint, Scratch File & Secret Guardrails
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install guardrail dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts
+          else
+            npm install --ignore-scripts --no-audit --no-fund
+          fi
+
+      - name: Lint PR commit messages (Conventional Commits)
+        run: npx --no -- commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
+
+      - name: Check for prohibited root scratch scripts
+        run: node scripts/guardrails/check-scratch-files.mjs --base "${{ github.event.pull_request.base.sha }}"
+
+      - name: Check for secrets and .env files
+        run: node scripts/guardrails/check-secrets.mjs --base "${{ github.event.pull_request.base.sha }}"
+
+      - name: Python compile check (apps/ai-services)
+        run: node scripts/guardrails/check-python.mjs --base "${{ github.event.pull_request.base.sha }}"

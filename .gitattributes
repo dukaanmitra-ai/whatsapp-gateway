@@ -1,25 +1,38 @@
-# Consistent LF line endings for text files
+# Default text files to LF line endings across Windows and Linux
 * text=auto eol=lf
 
-# Windows scripts keep CRLF
+# Force LF for shell scripts, Dockerfiles, and ASCII-armored keys
+*.sh text eol=lf
+Dockerfile text eol=lf
+Dockerfile* text eol=lf
+*.dockerfile text eol=lf
+*.asc text eol=lf
+
+# Force CRLF for Windows batch and PowerShell scripts
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
 
 # Binary files (skip text diffs and line-ending normalization)
 *.task binary
-*.zip binary
 *.png binary
 *.jpg binary
 *.jpeg binary
 *.gif binary
-*.webp binary
 *.ico binary
-*.pdf binary
+*.webp binary
 *.woff binary
 *.woff2 binary
 *.ttf binary
+*.otf binary
 *.eot binary
+*.pdf binary
 *.mp4 binary
 *.webm binary
+*.zip binary
+*.gz binary
 *.apk binary
+*.jar binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
