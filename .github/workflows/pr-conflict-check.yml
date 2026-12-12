@@ -15,6 +15,6 @@ concurrency:
 
 jobs:
   conflict-check:
-    uses: dukaanmitra-ai/Dukaanmitra.in/.github/workflows/reusable-pr-conflict-check.yml@main
+    uses: dukaanmitra-ai/Dukaanmitra.in/.github/workflows/reusable-pr-conflict-check.yml@10090cb2d9cb4bf3d3516434d8b6168ba3ca2a59
     with:
       base_branch: ${{ github.event.pull_request.base.ref }}

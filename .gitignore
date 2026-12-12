@@ -3,9 +3,11 @@ node_modules/
 dist/
 dist-site/
 
-# Environment & logs
+# Environment, databases & logs
 .env*
 !.env.example
+*.db
+*.sqlite*
 *.log
 
 # OS noise
