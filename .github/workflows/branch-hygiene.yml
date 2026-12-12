@@ -1,0 +1,34 @@
+name: Branch Hygiene
+
+on:
+  schedule:
+    # Weekly on Mondays at 03:00 UTC
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in dry-run mode without deleting merged remote branches'
+        required: false
+        type: boolean
+        default: true
+      stale_days:
+        description: 'Report unmerged branches inactive for more than this many days'
+        required: false
+        type: number
+        default: 14
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: branch-hygiene-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  branch-hygiene:
+    uses: dukaanmitra-ai/Dukaanmitra.in/.github/workflows/reusable-branch-hygiene.yml@main
+    with:
+      base_branch: main
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+      stale_days: ${{ github.event_name == 'workflow_dispatch' && inputs.stale_days || 14 }}
