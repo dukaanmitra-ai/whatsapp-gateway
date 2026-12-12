@@ -7,7 +7,8 @@
     "prepare": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const bin=path.join('node_modules','.bin',process.platform==='win32'?'lefthook.cmd':'lefthook');if(!process.env.CI&&fs.existsSync('.git')&&fs.existsSync(bin))cp.execSync('lefthook install',{stdio:'inherit'})\"",
     "start": "node dist/gateway.js",
     "dev": "tsx src/gateway.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "tsx --test tests/rbac.test.ts && tsx test/session-store.test.ts"
   },
   "dependencies": {
     "express": "^4.19.2",

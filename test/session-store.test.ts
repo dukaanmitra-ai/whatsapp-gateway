@@ -1,11 +1,14 @@
 import assert from 'assert';
 import http from 'http';
 import { createGatewayApp } from '../src/gateway';
+import { signGatewayToken } from '../src/rbac';
 import {
   createSessionStore,
   RedisSessionStore,
   type RedisSessionClient,
 } from '../src/session-store';
+
+const TEST_AUTH_SECRET = 'whatsapp-gateway-session-store-test-secret';
 
 class FakeRedisClient implements RedisSessionClient {
   private readonly kv = new Map<string, string>();
@@ -86,19 +89,30 @@ async function run() {
   );
 
   // 2. Two independent gateway replicas sharing one RedisSessionStore
+  process.env.WHATSAPP_GATEWAY_AUTH_SECRET = TEST_AUTH_SECRET;
+  const authHeaders = {
+    Authorization: `Bearer ${signGatewayToken(
+      { sub: 'usr_session_test', role: 'delivery_lead' },
+      TEST_AUTH_SECRET,
+    )}`,
+  };
   const fakeRedis = new FakeRedisClient();
   const replica1 = await startServer(createGatewayApp(new RedisSessionStore(fakeRedis)));
   const replica2 = await startServer(createGatewayApp(new RedisSessionStore(fakeRedis)));
 
   try {
     // Generate QR on Replica 1
-    const qrRes = await fetch(`${replica1.baseUrl}/api/merchant_42/auth/qr`);
+    const qrRes = await fetch(`${replica1.baseUrl}/api/merchant_42/auth/qr`, {
+      headers: authHeaders,
+    });
     assert.strictEqual(qrRes.status, 200);
     const qrJson = (await qrRes.json()) as { qr: string };
     assert(qrJson.qr.startsWith('data:image/png;base64,'));
 
     // Read session state from Replica 2 (simulates load balancer / container restart)
-    const statusRes1 = await fetch(`${replica2.baseUrl}/api/sessions/merchant_42`);
+    const statusRes1 = await fetch(`${replica2.baseUrl}/api/sessions/merchant_42`, {
+      headers: authHeaders,
+    });
     assert.strictEqual(statusRes1.status, 200);
     const session1 = (await statusRes1.json()) as { id: string; status: string; qrCode?: string };
     assert.strictEqual(session1.id, 'merchant_42');
@@ -108,12 +122,14 @@ async function run() {
     // Pair on Replica 2, verify CONNECTED state from Replica 1
     const pairRes = await fetch(`${replica2.baseUrl}/api/sessions/merchant_42/pair-success`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ phone: '919900112233' }),
     });
     assert.strictEqual(pairRes.status, 200);
 
-    const statusRes2 = await fetch(`${replica1.baseUrl}/api/sessions/merchant_42`);
+    const statusRes2 = await fetch(`${replica1.baseUrl}/api/sessions/merchant_42`, {
+      headers: authHeaders,
+    });
     const session2 = (await statusRes2.json()) as { id: string; status: string; phone?: string };
     assert.strictEqual(session2.status, 'CONNECTED');
     assert.strictEqual(session2.phone, '919900112233');

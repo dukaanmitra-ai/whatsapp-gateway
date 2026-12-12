@@ -7,6 +7,7 @@ import {
   SessionState,
   SessionStore,
 } from './session-store';
+import { requireGatewayAction } from './rbac';
 
 const PORT = process.env.PORT || process.env.OPENWA_PORT || 2785;
 const CORE_ENGINE_WEBHOOK = process.env.CORE_WEBHOOK_URL || 'http://localhost:3000/whatsapp/openwa/webhook';
@@ -45,7 +46,7 @@ export function createGatewayApp(sessionStore: SessionStore): Express {
    * OpenWA Compatible Session Status Endpoint:
    * GET /api/sessions/:sessionId
    */
-  app.get('/api/sessions/:sessionId', async (req: Request, res: Response) => {
+  app.get('/api/sessions/:sessionId', requireGatewayAction('session:read'), async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const session = (await sessionStore.get(sessionId)) || {
@@ -62,7 +63,7 @@ export function createGatewayApp(sessionStore: SessionStore): Express {
    * OpenWA Compatible QR Code Retrieval Endpoint:
    * GET /api/:sessionId/auth/qr
    */
-  app.get('/api/:sessionId/auth/qr', async (req: Request, res: Response) => {
+  app.get('/api/:sessionId/auth/qr', requireGatewayAction('session:qr'), async (req: Request, res: Response) => {
     const { sessionId } = req.params;
     try {
       let session: SessionState = (await sessionStore.get(sessionId)) || {
@@ -94,7 +95,7 @@ export function createGatewayApp(sessionStore: SessionStore): Express {
   /**
    * Simulate / Trigger WhatsApp Pairing Success
    */
-  app.post('/api/sessions/:sessionId/pair-success', async (req: Request, res: Response) => {
+  app.post('/api/sessions/:sessionId/pair-success', requireGatewayAction('session:pair'), async (req: Request, res: Response) => {
     if (IS_PRODUCTION) {
       return res.status(403).json({ error: 'Simulated pairing is disabled in production.' });
     }
@@ -120,7 +121,7 @@ export function createGatewayApp(sessionStore: SessionStore): Express {
    * OpenWA Compatible Send Text Message Endpoint:
    * POST /api/sendText
    */
-  app.post('/api/sendText', (req: Request, res: Response) => {
+  app.post('/api/sendText', requireGatewayAction('message:send'), (req: Request, res: Response) => {
     const { chatId, text, session: sessionId = 'default' } = req.body;
     if (!chatId || !text) {
       return res.status(400).json({ error: 'Missing chatId or text' });
@@ -141,7 +142,7 @@ export function createGatewayApp(sessionStore: SessionStore): Express {
    * Useful for local testing, tests, and CLI demos
    * POST /api/simulate/inbound
    */
-  app.post('/api/simulate/inbound', async (req: Request, res: Response) => {
+  app.post('/api/simulate/inbound', requireGatewayAction('webhook:simulate'), async (req: Request, res: Response) => {
     const { from = '919876543210@c.us', body, type = 'chat', pushname = 'Demo Customer', mediaUrl } = req.body;
 
     const webhookPayload = {
